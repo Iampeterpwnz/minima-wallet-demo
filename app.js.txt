@@ -1,0 +1,133 @@
+const statusEl = document.getElementById("status");
+const walletAddressEl = document.getElementById("walletAddress");
+const walletBalanceEl = document.getElementById("walletBalance");
+const responseBoxEl = document.getElementById("responseBox");
+
+const connectBtn = document.getElementById("connectBtn");
+const refreshBtn = document.getElementById("refreshBtn");
+const sendBtn = document.getElementById("sendBtn");
+
+const recipientInput = document.getElementById("recipient");
+const amountInput = document.getElementById("amount");
+
+let minimaskReady = false;
+
+function setStatus(message, good = false) {
+  statusEl.textContent = message;
+  statusEl.style.background = good ? "#052e16" : "#1e293b";
+  statusEl.style.color = good ? "#bbf7d0" : "#e2e8f0";
+  statusEl.style.borderColor = good ? "#166534" : "#334155";
+}
+
+function showResponse(data) {
+  responseBoxEl.textContent =
+    typeof data === "string" ? data : JSON.stringify(data, null, 2);
+}
+
+function checkMiniMask() {
+  if (typeof window.MINIMASK === "undefined") {
+    setStatus("MiniMask not detected. Install/load MiniMask extension first.");
+    connectBtn.disabled = true;
+    refreshBtn.disabled = true;
+    sendBtn.disabled = true;
+    return false;
+  }
+
+  setStatus("MiniMask detected. Click connect to continue.", true);
+  connectBtn.disabled = false;
+  return true;
+}
+
+function connectMiniMask() {
+  if (!window.MINIMASK) {
+    setStatus("MiniMask not available.");
+    return;
+  }
+
+  // init callback fires when pending actions/transactions are accepted
+  window.MINIMASK.init(function (resp) {
+    console.log("MiniMask init callback:", resp);
+    showResponse(resp);
+  });
+
+  minimaskReady = true;
+  refreshBtn.disabled = false;
+  sendBtn.disabled = false;
+  setStatus("MiniMask connected.", true);
+
+  loadWalletInfo();
+}
+
+function loadWalletInfo() {
+  if (!window.MINIMASK || !minimaskReady) {
+    showResponse("Connect MiniMask first.");
+    return;
+  }
+
+  window.MINIMASK.account.getAddress(function (resp) {
+    console.log("Address response:", resp);
+
+    // Try a few possible response shapes
+    const address =
+      resp?.address ||
+      resp?.response?.address ||
+      resp?.data?.address ||
+      JSON.stringify(resp);
+
+    walletAddressEl.textContent = address;
+  });
+
+  window.MINIMASK.account.balance(function (resp) {
+    console.log("Balance response:", resp);
+    walletBalanceEl.textContent = JSON.stringify(resp, null, 2);
+  });
+}
+
+function sendTransaction() {
+  if (!window.MINIMASK || !minimaskReady) {
+    showResponse("Connect MiniMask first.");
+    return;
+  }
+
+  const recipient = recipientInput.value.trim();
+  const amount = amountInput.value.trim();
+
+  if (!recipient) {
+    showResponse("Please enter a recipient address.");
+    return;
+  }
+
+  if (!amount) {
+    showResponse("Please enter an amount.");
+    return;
+  }
+
+  // Token ID for Minima default token
+  const tokenid = "0x00";
+
+  // No custom state vars for this basic version
+  const state = {};
+
+  setStatus("Sending transaction... approve in MiniMask if prompted.", true);
+
+  window.MINIMASK.account.send(
+    amount,
+    recipient,
+    tokenid,
+    state,
+    function (resp) {
+      console.log("Send response:", resp);
+      showResponse(resp);
+      setStatus("Transaction request finished. Check response below.", true);
+      loadWalletInfo();
+    }
+  );
+}
+
+connectBtn.addEventListener("click", connectMiniMask);
+refreshBtn.addEventListener("click", loadWalletInfo);
+sendBtn.addEventListener("click", sendTransaction);
+
+window.addEventListener("load", () => {
+  checkMiniMask();
+});

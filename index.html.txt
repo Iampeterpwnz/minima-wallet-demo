@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MiniMask Wallet Demo</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <div class="card">
+      <h1>MiniMask Wallet Demo</h1>
+      <p class="subtitle">Connect wallet and send a Minima transaction</p>
+
+      <div id="status" class="status">Checking MiniMask...</div>
+
+      <div class="section">
+        <button id="connectBtn">Connect MiniMask</button>
+        <button id="refreshBtn" disabled>Refresh Wallet Info</button>
+      </div>
+
+      <div class="section info-box">
+        <p><strong>Wallet Address:</strong></p>
+        <p id="walletAddress" class="mono">Not connected</p>
+
+        <p><strong>Balance:</strong></p>
+        <pre id="walletBalance" class="mono balance-box">No balance loaded</pre>
+      </div>
+
+      <div class="section form-box">
+        <h2>Send Transaction</h2>
+
+        <label for="recipient">Recipient Address</label>
+        <input
+          type="text"
+          id="recipient"
+          placeholder="Enter recipient Minima address"
+        />
+
+        <label for="amount">Amount</label>
+        <input
+          type="text"
+          id="amount"
+          placeholder="0.0001"
+        />
+
+        <button id="sendBtn" disabled>Send Transaction</button>
+      </div>
+
+      <div class="section">
+        <h2>Response</h2>
+        <pre id="responseBox" class="mono response-box">No action yet</pre>
+      </div>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
